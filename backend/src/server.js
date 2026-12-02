@@ -12,6 +12,7 @@ app.get('/api/health', async (req, res) => {
     await pool.query('SELECT 1');
     res.json({ status: 'ok', database: 'terhubung' });
   } catch (err) {
+    console.error('Galat database:', err.message);
     res.status(500).json({ status: 'error', database: 'tidak terhubung' });
   }
 });
