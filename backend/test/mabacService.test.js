@@ -92,3 +92,31 @@ test('target nol, kriteria kosong, atau data tidak valid ditolak', () => {
   assert.throws(() => rankingMabac([menu(1)], [], target), /tidak boleh kosong/);
   assert.throws(() => rankingMabac([menu(1, 'x')], kriteria, target), /tidak valid/);
 });
+// Contoh hitung manual dari Draft TA I (docs/proyek/04-rumus-dan-metode.md, bagian 6).
+// Skor manual dibulatkan, jadi selisih dengan kode diizinkan sampai 0,002 (KNF-05).
+test('hasil sama dengan perhitungan manual Draft TA I', () => {
+  const kriteriaManual = [
+    { kunci: 'kalori', bobot: 0.2 },
+    { kunci: 'karbohidrat', bobot: 0.133 },
+    { kunci: 'protein', bobot: 0.067 },
+    { kunci: 'lemak', bobot: 0.4 },
+    { kunci: 'serat', bobot: 0.2 },
+  ];
+  const targetSarapan = { kalori: 350, karbohidrat: 45, protein: 15, lemak: 8, serat: 6 };
+  const menuManual = [
+    menu(1, 350, 45, 20, 8, 6),
+    menu(2, 300, 50, 15, 5, 3),
+    menu(3, 380, 35, 18, 12, 7),
+    menu(4, 320, 42, 12, 9, 8),
+    menu(5, 400, 55, 22, 6, 4),
+  ];
+  const skorManual = { 1: 0.5405, 4: 0.1655, 5: -0.1455, 3: -0.1615, 2: -0.1795 };
+
+  const hasil = rankingMabac(menuManual, kriteriaManual, targetSarapan);
+
+  assert.deepEqual(hasil.map((h) => h.menu.id), [1, 4, 5, 3, 2]);
+  for (const h of hasil) {
+    const selisih = Math.abs(h.skor - skorManual[h.menu.id]);
+    assert.ok(selisih <= 0.002, `Menu ${h.menu.id}: skor ${h.skor} berbeda ${selisih} dari manual`);
+  }
+});

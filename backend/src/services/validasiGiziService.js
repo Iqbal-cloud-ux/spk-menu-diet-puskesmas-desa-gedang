@@ -1,9 +1,12 @@
 // ValidasiGiziService: memeriksa kecukupan gizi.
 // Peringkat MABAC hanya preferensi, jadi kecukupan gizi diperiksa terpisah:
-//   - per waktu makan (toleransi dari parameter_sistem: toleransi_waktu_makan_persen)
-//   - per hari       (toleransi dari parameter_sistem: toleransi_harian_persen)
-// Yang diperiksa hanya energi dan zat gizi makro. Hasilnya berupa peringatan,
-// tidak pernah memblokir jadwal: keputusan akhir ada pada ahli gizi.
+//   - validasiMenu: per waktu makan (toleransi_waktu_makan_persen di parameter_sistem).
+//     Hasilnya dipakai sebagai PENYARING sebelum MABAC (keputusan 13, Opsi A):
+//     pemanggil (orkestrasi rekomendasi) membuang menu yang tidak memadai.
+//   - validasiHarian: per hari (toleransi_harian_persen), juga dipakai setelah
+//     ganti menu. Hasilnya HANYA PERINGATAN dan tidak pernah memblokir jadwal
+//     (keputusan 14). Keputusan akhir ada pada ahli gizi.
+// Yang diperiksa hanya energi dan zat gizi makro, serat tidak (keputusan 15).
 // Semua fungsi murni (tidak menyentuh database).
 
 const ZAT_DIPERIKSA = ['kalori', 'karbohidrat', 'protein', 'lemak'];
